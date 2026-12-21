@@ -1,0 +1,62 @@
+amends "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Builtins.pkl"
+
+local message = new Mapping<String, Step> {
+  ["check-conventional-commit"] = Builtins.check_conventional_commit
+}
+
+local builtin_hooks = new Mapping<String, Step> {
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["end-of-file-fixer"] = Builtins.newlines
+  ["nil"] = Builtins.nil
+  ["nix-fmt"] = Builtins.nix_fmt
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["yamlfmt"] = Builtins.yamlfmt
+}
+
+local local_hooks = new Mapping<String, Step> {
+  ["codespell"] {
+    glob = List("subrace/lang/en_us/*.tra", "*.tp2", "*.lua", "*.d", "readme.md")
+    exclude = List("hk.pkl",)
+    check = "codespell -c {{files}} --config .codespellrc"
+  }
+  ["check-ie"] {
+    glob = List("*.bam","*.baf","*.cre","*.d","*.itm","*.spl","*.sto","*.wav","*.vvc")
+    stdin = "{{ files_list | join(sep='\n') }}"
+    check = "xargs -I {} .github/scripts/check-ie.sh {}"
+    exclusive = true
+  }
+  ["git-check"] {
+    check = ".github/scripts/check-git.sh"
+    exclusive = true
+  }
+  ["check-weidu"] {
+    glob = List("*.d","*.tp2","*.tpa","*.tpp")
+    stdin = "{{ files_list | join(sep='\n') }}"
+    check = "xargs -I {} .github/scripts/check-weidu.sh {}"
+    exclusive = true
+  }
+  ["version-check"] {
+    check = ".github/scripts/check-version.sh"
+  }
+  ["weidu-list"] {
+    check = "weidu --nogame --list-components */*tp2 0 | grep -i subrace/subrace"
+  }
+}
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ...message
+    }
+  }
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ...builtin_hooks
+      ...local_hooks
+    }
+  }
+}

@@ -1,0 +1,105 @@
+INCLUDE ~%MOD_FOLDER%/lib/newracelib.tph~
+
+// Kenku
+OUTER_SPRINT key @2101
+OUTER_SET uppercase = RESOLVE_STR_REF(@2101)
+OUTER_SET name = RESOLVE_STR_REF(@2102)
+OUTER_SET mixed = RESOLVE_STR_REF(@2103)
+OUTER_SET desc = RESOLVE_STR_REF(@2104)
+OUTER_SET biography = RESOLVE_STR_REF(@2105)
+
+LAF zd_new_race_setup STR_VAR key name desc uppercase mixed biography RET race_index END
+
+// Classes
+OUTER_TEXT_SPRINT classes "$ $ %key%" // first two rows are not expanded
+COPY_EXISTING ~clsrcreq.2da~ ~override~
+  COUNT_2DA_COLS colcount
+  COUNT_2DA_ROWS colcount row_count
+  READ_2DA_ENTRIES_NOW classdata colcount
+  FOR (row=0;row<row_count;++row) BEGIN
+    // Copy halfling classes
+    READ_2DA_ENTRY_FORMER classdata row 5 class_setting
+    SPRINT classes "%classes% %class_setting%"
+  END
+  APPEND_COL ~clsrcreq.2da~ ~%classes%~
+BUT_ONLY
+
+COPY_EXISTING ~clsrcreq.2da~ ~override~
+  PRETTY_PRINT_2DA
+BUT_ONLY
+
+// Mage Special
+OUTER_TEXT_SPRINT magespec "$ $ %key%" // first two rows are not expanded
+COPY_EXISTING ~mgsrcreq.2da~ ~override~
+  COUNT_2DA_COLS colcount
+  COUNT_2DA_ROWS colcount row_count
+  READ_2DA_ENTRIES_NOW classdata colcount
+  FOR (row=0;row<row_count;++row) BEGIN
+    // Copy Human
+    READ_2DA_ENTRY_FORMER classdata row 2 mage_setting
+    SPRINT magespec "%magespec% %mage_setting%"
+  END
+  APPEND_COL ~mgsrcreq.2da~ ~%magespec%~
+BUT_ONLY
+
+COPY_EXISTING ~mgsrcreq.2da~ ~override~
+PRETTY_PRINT_2DA
+BUT_ONLY
+
+// Stats
+COPY_EXISTING ~abracead.2da~ ~override~
+  COUNT_2DA_COLS colcount
+  READ_2DA_ENTRIES_NOW statdata colcount
+  // name          MOD_STR  MOD_DEX  MOD_CON  MOD_INT  MOD_WIS  MOD_CHR
+  INSERT_2DA_ROW statdata colcount ~%key%   0        0        0        0        0        0~
+  PRETTY_PRINT_2DA
+BUT_ONLY
+
+COPY_EXISTING ~abracerq.2da~ ~override~
+  COUNT_2DA_COLS colcount
+  READ_2DA_ENTRIES_NOW statdata colcount
+  // name MIN_STR MAX_STR MIN_DEX MAX_DEX MIN_CON MAX_CON MIN_INT MAX_INT MIN_WIS MAX_WIS MIN_CHR MAX_CHR
+  INSERT_2DA_ROW statdata colcount ~%key%   3        18       3        18       3        18       3        18       3        18       3        18~
+  PRETTY_PRINT_2DA
+BUT_ONLY
+
+// Kitable
+OUTER_TEXT_SPRINT kits "$ $ %key%" // first two rows are not expanded
+COPY_EXISTING ~kittable.2da~ ~override~
+  COUNT_2DA_COLS colcount
+  READ_2DA_ENTRIES_NOW classdata colcount
+  FOR (row=0;row<classdata;++row) BEGIN
+    // Copy halfling classes
+    READ_2DA_ENTRY_FORMER classdata row 6 kits_setting
+    SPRINT kits "%kits% %kits_setting%"
+  END
+  APPEND_COL ~kittable.2da~ ~%kits%~
+BUT_ONLY
+
+COPY_EXISTING ~kittable.2da~ ~override~
+  PRETTY_PRINT_2DA
+BUT_ONLY
+
+// skillrac
+COPY_EXISTING ~skillrac.2da~ ~override~
+  COUNT_2DA_COLS colcount
+  READ_2DA_ENTRIES_NOW statdata colcount
+  // name PICK_POCKETS OPEN_LOCKS FIND_TRAPS MOVE_SILENTLY HIDE_IN_SHADOWS DETECT_ILLUSION SET_TRAPS
+  INSERT_2DA_ROW statdata colcount ~%key%    20              15              10              20              20                0                 0~
+  PRETTY_PRINT_2DA
+BUT_ONLY
+
+// TODO: racecolor.2da needs an extra column
+// TODO: racethac.2da for kenku
+// TODO: racefeat.2da
+
+// Kindly provided by Lava
+OUTER_SPRINT hexNumber "6206"
+// OUTER_SET animationName = "L#_mage_male_kenku"
+OUTER_SPRINT animationName "MAGE_MALE_KENKU"
+OUTER_SPRINT animationFile "kenku.ini"
+LAF zd_new_race_animation STR_VAR hexNumber animationName animationFile END
+
+ACTION_BASH_FOR ~%MOD_FOLDER%/animations/l#kn~ ~^.+\.bam$~ BEGIN
+  COPY ~%BASH_FOR_FILESPEC%~ ~override~
+END

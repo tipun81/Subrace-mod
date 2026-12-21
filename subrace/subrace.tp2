@@ -1,59 +1,102 @@
-BACKUP ~subrace/backup~
-AUTHOR ~tipun. tipun.iwd@google.com~
-VERSION ~0.3.1~ 
-
-README ~subrace/readme.txt~
+BACKUP ~weidu_external/subrace/backup~
+SUPPORT ~https://github.com/dark0dave/Subrace-mod/issues~
+VERSION ~0.3.4~
+README ~subrace/readme.md~
 
 ALWAYS
-  OUTER_SET INSTALLED_LEUI   = (MOD_IS_INSTALLED ~leui.tp2~ 0) OR (MOD_IS_INSTALLED ~leui-iwdee.tp2~ 0) OR
-                               (MOD_IS_INSTALLED ~leui-sod.tp2~ 0) OR (MOD_IS_INSTALLED ~leui-bg1ee.tp2~ 0)
-  OUTER_SET INSTALLED_LEUIBG = INSTALLED_LEUI AND GAME_IS ~bgee bg2ee eet~
-  OUTER_SET INSTALLED_DSUI   = (FILE_EXISTS_IN_GAME ~RGCGWDE.png~)
-  OUTER_SET INSTALLED_TIPUN  = (FILE_EXISTS_IN_GAME ~m_zZFunc.lua~)
+  INCLUDE ~subrace/lib/always.tph~
 END
 
-LANGUAGE ~Russian~
-	     ~ru_RU~
-	     ~subrace/ru_RU/subrace.tra~
 LANGUAGE ~English~
-	     ~en_US~
-	     ~subrace/en_US/subrace.tra~
+         ~en_us~
+         ~subrace/lang/en_us/setup.tra~
+         ~subrace/lang/en_us/subrace.tra~
+         ~subrace/lang/en_us/kitsune.tra~
+         ~subrace/lang/en_us/kenku.tra~
+         ~subrace/lang/en_us/tiefling.tra~
+
+LANGUAGE ~Russian~
+         ~ru_RU~
+         ~subrace/lang/en_us/setup.tra~
+         ~subrace/lang/en_us/subrace.tra~
+         ~subrace/lang/en_us/kitsune.tra~
+         ~subrace/lang/en_us/kenku.tra~
+         ~subrace/lang/ru_RU/setup.tra~
+         ~subrace/lang/ru_RU/subrace.tra~
+
 LANGUAGE ~Francais (traduction: JohnBob)~
-	     ~fr_FR~
-	     ~subrace/fr_FR/subrace.tra~
+         ~fr_FR~
+         ~subrace/lang/en_us/setup.tra~
+         ~subrace/lang/en_us/subrace.tra~
+         ~subrace/lang/en_us/kitsune.tra~
+         ~subrace/lang/en_us/kenku.tra~
+         ~subrace/lang/fr_FR/setup.tra~
+         ~subrace/lang/fr_FR/subrace.tra~
+         ~subrace/lang/fr_FR/kitsune.tra~
+         ~subrace/lang/fr_FR/kenku.tra~
 
-BEGIN @1000001
+LANGUAGE ~Português Brasileiro~
+         ~pt_BR~
+         ~subrace/lang/en_us/setup.tra~
+         ~subrace/lang/en_us/subrace.tra~
+         ~subrace/lang/en_us/kitsune.tra~
+         ~subrace/lang/en_us/kenku.tra~
+         ~subrace/lang/pt_BR/setup.tra~
+         ~subrace/lang/pt_BR/subrace.tra~
+         ~subrace/lang/pt_BR/kitsune.tra~
+
+BEGIN @1000001 /* Change subrace colors (Hair and Skin) */
 DESIGNATED 100
-SUBCOMPONENT @1000000
-REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1000003
+LABEL ~zz-zd-zs-subrace-hair-and-skin~
+SUBCOMPONENT @1000000 /* Subrace mod for Baldur's Gate Enhanced Edition (BG1, BG:SoD, BG2, EET) */
+GROUP @1000005 /* Subraces for Baldur's Gate Enhanced Edition (BG1, BG:SoD, BG2, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+FORBID_COMPONENT "dw_talents/dw_talents.tp2" 20000 @1100001 /* This component is not compatible with ToF New races and subraces */
 
-OUTER_SET sr_colors = 1
-
-INCLUDE ~subrace/subrace.tph~
-
-BEGIN @1000002
+BEGIN @1000002 /* No change subrace colors (Hair and Skin) */
 DESIGNATED 200
-SUBCOMPONENT @1000000
-REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1000003
+LABEL ~zz-zd-zs-subrace-no-hair-and-skin~
+SUBCOMPONENT @1000000 /* Subrace mod for Baldur's Gate Enhanced Edition (BG1, BG:SoD, BG2, EET) */
+GROUP @1000005 /* Subraces for Baldur's Gate Enhanced Edition (BG1, BG:SoD, BG2, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+FORBID_COMPONENT "dw_talents/dw_talents.tp2" 20000 @1100001 /* This component is not compatible with ToF New races and subraces */
 
-OUTER_SET sr_colors = 2
+BEGIN @1100003 /* Modify ingame NPCs to use subrace settings */
+DESIGNATED 400
+LABEL ~zz-zd-zs-subrace-modify-npcs~
+GROUP @1000005 /* Subraces for Baldur's Gate Enhanced Edition (BG1, BG:SoD, BG2, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+REQUIRE_PREDICATE MOD_IS_INSTALLED "subrace/subrace.tp2" 100 OR
+                  MOD_IS_INSTALLED "subrace/subrace.tp2" 200
+                  @1100004 /* requires subrace to be installed */
+FORBID_COMPONENT "dw_talents/dw_talents.tp2" 20000 @1100001 /* This component is not compatible with ToF New races and subraces */
 
-INCLUDE ~subrace/subrace.tph~
+// New Races Components
+BEGIN @1000004 /* Kitsune */
+DESIGNATED 500
+LABEL ~zz-zd-zs-subrace-newrace-kitsune~
+GROUP @1000003 /* ALPHA: New Races mod for Baldur's Gate Enhanced Edition (BG1EE, BG2EE, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+FORBID_COMPONENT "subrace/subrace.tp2" 399 @1100005 /* Already installed */
 
+BEGIN @1000006 /* Kenku */
+DESIGNATED 501
+LABEL ~zz-zd-zs-subrace-newrace-kenku~
+GROUP @1000003 /* ALPHA: New Races mod for Baldur's Gate Enhanced Edition (BG1EE, BG2EE, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+FORBID_COMPONENT "subrace/subrace.tp2" 399 @1100005 /* Already installed */
 
+BEGIN ~Tiefling~
+DESIGNATED 502
+LABEL ~zz-zd-zs-subrace-newrace-tiefling~
+GROUP @1000003 /* ALPHA: New Races mod for Baldur's Gate Enhanced Edition (BG1EE, BG2EE, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+FORBID_COMPONENT "subrace/subrace.tp2" 399 @1100005 /* Already installed */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+BEGIN @1000100 /* ALPHA: Install all new races */
+DESIGNATED 599
+LABEL ~zz-zd-zs-subrace-newraces-all~
+GROUP @1000003 /* ALPHA: New Races mod for Baldur's Gate Enhanced Edition (BG1EE, BG2EE, EET) */
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee eet iwdee~ @1100000 /* This component is not compatible with your game */
+FORBID_COMPONENT "subrace/subrace.tp2" 300 @1100005 /* Already installed */
+FORBID_COMPONENT "subrace/subrace.tp2" 301 @1100005 /* Already installed */

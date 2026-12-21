@@ -1,0 +1,81 @@
+DEFINE_ACTION_FUNCTION zd_new_race_setup
+  INT_VAR
+    race_index = 0
+    race_id = 0
+    mixed = 0
+  STR_VAR
+    key = ""
+    name = ""
+    desc = ""
+    uppercase = ""
+    biography = ""
+  RET
+    race_index
+BEGIN
+  // Race text
+  COPY_EXISTING "racetext.2da" ~override~
+    COUNT_2DA_COLS colcount
+    COUNT_2DA_ROWS colcount row_count
+    READ_2DA_ENTRIES_NOW racetext_data colcount
+    FOR (row = 0; race_id == row && row < row_count; ++row) BEGIN
+      READ_2DA_ENTRY_FORMER racetext_data row 1 race_id
+      SET race_index="%row%"
+    END
+    SET insert_index=race_index
+    SET race_index+=1
+    // name ID NAME DESCSTR UPPERCASE BIOGRAPHY
+    INSERT_2DA_ROW insert_index colcount ~%key%     %race_index%          %name%       %desc%       %mixed%          %biography%~
+    LPF a7#normalize_table END
+    PRETTY_PRINT_2DA
+  BUT_ONLY
+
+  // Race IDS
+  COPY_EXISTING ~race.ids~ ~override~
+    INSERT_2DA_ROW race_index 2 ~%race_index% %key%~
+    LPF a7#normalize_table END
+  BUT_ONLY
+
+  // Engine strings
+  COPY_EXISTING ~enginest.2da~ ~override~
+    COUNT_2DA_COLS colcount
+    READ_2DA_ENTRIES_NOW engine_data colcount
+    INSERT_2DA_ROW engine_data colcount ~STRREF_GUI_HELP_%key%                                   %desc%~
+    INSERT_2DA_ROW engine_data colcount ~STRREF_GUI_LOWER_%key%                                  %name%~
+    INSERT_2DA_ROW engine_data colcount ~STRREF_GUI_MIXED_BIOGRAPHY_%key%                        %biography%~
+    INSERT_2DA_ROW engine_data colcount ~STRREF_GUI_MIXED_%key%                                  %mixed%~
+    LPF a7#normalize_table END
+    PRETTY_PRINT_2DA
+  BUT_ONLY
+END
+
+// A reading from the holy iesdp
+// Each INI file contains the definition for a single creature animation. INI filenames are made up from the hexadecimal representation of the creature animation slot value and the .INI file extension. Example: Animation of 0x6004 CLERIC_MALE_GNOME is defined in 6004.INI.
+DEFINE_ACTION_FUNCTION zd_new_race_animation
+  STR_VAR
+    hexNumber = ""
+    animationName = ""
+    animationFile = ""
+BEGIN
+  APPEND ~animate.ids~ "0x%hexNumber% %animationName%" UNLESS "0x%hexNumber% %animationName%"
+  CLEAR_IDS_MAP
+
+  COPY ~%MOD_FOLDER%/animations/%animationFile%~ ~override/%hexNumber%.ini~
+END
+
+DEFINE_ACTION_FUNCTION zd_new_race_recognize
+  INT_VAR
+    race_id = 0
+ BEGIN
+  COPY_EXISTING ".*\.dlg" ~override~
+      PATCH_IF INDEX_BUFFER ("Race(")>=0 BEGIN
+        SPRINT $race_dlg("%SOURCE_RES%") ""
+      END
+  BUT_ONLY
+  COPY_EXISTING ".*\.bcs" ~override~
+    DECOMPILE_AND_PATCH BEGIN
+      PATCH_IF INDEX_BUFFER ("Race(")>=0 BEGIN
+        SPRINT $race_bcs("%SOURCE_RES%") ""
+      END
+    END
+  BUT_ONLY
+END
